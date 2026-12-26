@@ -1,4 +1,54 @@
-# ResearchFlow 0.1.0 — Review and verification report
+# ResearchFlow 0.2.0 — Review and verification
+
+2026-12-27 · Local checks and exploratory comparison
+
+## Software checks
+
+- Python 3.12.16 on Linux. All 86 unit tests passed, including 12 new cases.
+- Package validation, deterministic builds and the packaged helper smoke test passed.
+- A separate migration exercise created a synthetic project using the original 0.1.0
+  helper and templates, then read it with 0.2.0. Stages 1–4 remained current. A
+  new final confirmation was required. All six files in the original baseline
+  stayed byte-for-byte unchanged after the new baseline was saved.
+- Tests cover document management. They cannot authenticate approvals, verify the
+  meaning of a researcher's words or determine scientific adequacy.
+
+## Exploratory paired chat comparison
+
+An internal pilot used separate fresh contexts from one model family. Each received
+the same Korean task, either with skills disabled by instruction or explicitly
+directed to the working ResearchFlow instructions. The cases and six binary criteria
+per response were written before responses in that round. Four assessed substantive
+design, two assessed the decision or response requirements. Three fresh AI grading
+contexts per round received the answers with condition labels hidden and order varied.
+A majority determined each item. Presentation style could still reveal the condition.
+
+| Round | Tasks and replies per arm | Chat | ResearchFlow | Mean characters, chat / ResearchFlow |
+|---|---|---|---|---|
+| Development draft | 8 scenarios, 10 replies including two follow-ups | 51/60 | 55/60 | 461 / 511 |
+| Revised instructions | 6 new scenarios, 6 replies | 31/36 | 35/36 | 527 / 635 |
+
+The first round exposed a partial-approval case in which literature screening
+displaced a concrete design proposal. The instructions were revised before the
+second round. The follow-up included different tasks targeted at early weaknesses.
+Do not pool the rounds or use them to infer a causal improvement across versions.
+A remaining weakness was a missing safeguard against rating bias or task difficulty.
+Responses with the skill were longer on average.
+
+These are single samples on synthetic tasks, with related models writing and
+scoring the answers. The graders did not independently verify scientific quality.
+The pilot used supplied excerpts and descriptions without live searches, real
+data, research execution, a marketplace host or independent human researchers.
+The [original 20 scenarios](../evals/evals.json) are a distinct suite and were
+not rerun for this release.
+
+## Historical record for 0.1.0
+
+The following notes describe previous work. Publication and test statuses below
+apply only to those earlier sessions. The 0.1.0 output remains available in the
+[original test log](https://github.com/YeongChanLee/ResearchFlow/blob/v0.1.0/docs/test-results.txt).
+
+### ResearchFlow 0.1.0 — Review and verification report
 
 Initial review: 2026-11-05. Publication preparation resumed: 2026-11-07.
 This report distinguishes the current publication-session checks
@@ -122,7 +172,7 @@ symlinks; locking; malformed state; installer paths and overwrite refusal; ZIP l
 reproducibility; checksums; extracted helper operation; publishing dry-run, wrong-account
 and missing-tool guards. Test approval and evidence data are explicitly **synthetic**.
 
-Current publication-session local output: [test-results.txt](test-results.txt).
+Current publication-session local output: [original log](https://github.com/YeongChanLee/ResearchFlow/blob/v0.1.0/docs/test-results.txt).
 The tests do not understand scientific adequacy or the semantics of a researcher's
 quote. The helper records provenance but cannot authenticate identity. Hash manifests
 are not signed, tamper-proof storage.

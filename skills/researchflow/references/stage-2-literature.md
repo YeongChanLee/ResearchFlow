@@ -46,6 +46,14 @@ Obtain researcher confirmation of the interpretation and proposed transfer decis
 Record 2A and 2B/2C confirmations separately in decision_log.md; the helper's single
 Stage 2 approval is the combined checkpoint, not a substitute for these discussions.
 
+## Show the design consequence
+For each consequential choice, compare the strongest applicable precedent with an
+alternative or contrary finding when available. Give a precise locator for what was
+actually read, the critical dependency, whether it holds here, and the proposed change
+to our method or claim. If two sources disagree, record both and the check that would
+resolve it. If evidence is unavailable, offer a focused retrieval plan and keep that
+choice open. Never turn an inaccessible appendix into a negative finding.
+
 ## Gate
 The selected references and how they inform the new design are understood and
 confirmed. Missing details that matter remain explicit issues. An abstract-only

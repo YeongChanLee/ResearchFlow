@@ -23,8 +23,10 @@ acknowledged in the final receipt. It is not a scientific-quality assessment.
 
 ## Structured state
 
-`project_state.json` is authoritative for stage approval status. Do not duplicate
-current approval flags in the scientific text. The top-level fields are fixed; edit
+Use `check` for current status. It distinguishes a historical `recorded_status`
+from the `effective_status` after checking dependencies. It never edits files.
+Present effective status in the conversation. Historical baselines and stored
+confirmations may refer to older drafts. Keep approval flags out of scientific text. The top-level fields are fixed; edit
 record lists deliberately. Each ID must be unique across sources/resources/issues/changes.
 
 A source record:
@@ -115,7 +117,29 @@ content, metadata and relevant dependencies. Later draft sections can be written
 confirmation, but cannot be treated as approved. Stage 2's two discussion checkpoints
 belong in the decision log before its combined stage receipt is recorded.
 
-For Stage 5, `conditions` must include every condition ID reported by its packet.
+## Final decision and migration from 0.1.0
+
+For Stage 5, specify the exact new version. Example for the first baseline:
+
+```text
+python <skill-dir>/scripts/researchflow.py packet <project-dir> --stage 5 --version 1.0.0
+```
+
+Check `condition_details`, `missing_in_spec` and `blockers`. Put every open condition
+ID in the fifth section as a standalone token with its meaning, resolution and
+fallback. Refresh the packet after any edit. Clear blockers and obtain a real
+confirmation of this content, version and those conditions before recording it.
+Include `"target_version": "1.0.0"` in this Stage 5 receipt only. Use the exact set
+of packet IDs in `conditions`, including an empty list when none remain. A new
+condition belongs in state and the specification first, then a new packet.
+
+A Stage 5 receipt without a version from an older installation is historical.
+Keep the old snapshot and records unchanged. Check the living draft, resolve stale
+dependencies, then request a fresh Stage 5 decision for a new version if needed.
+Never retrofit the old quote. Stages 1–4 retain their existing digest format.
+A stage needs actual body text. Give a reason for an inapplicable section.
+Structural checks cannot judge whether the text is scientifically adequate.
+
 A coherent future-data-collection plan can be approved conditionally. The helper does
 not authenticate the person, interpret the quoted text or establish the truth of
 availability evidence. Human/host review remains necessary.
@@ -159,7 +183,8 @@ python <skill-dir>/scripts/researchflow.py snapshot <project-dir> --version 1.0.
 ```
 
 Snapshots include the current draft, state, supporting planning records and hashes.
-No existing version is overwritten. Baseline versions must increase. The current
+No existing version is overwritten. Baseline versions must increase. The requested
+snapshot version must equal the final receipt's target version. The current
 state points to the latest saved baseline; the snapshot's own state preserves the
 state at capture time, which may still reference the previous baseline. Its
 `snapshot_metadata.json` identifies the captured version unambiguously.

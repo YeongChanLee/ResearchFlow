@@ -5,14 +5,20 @@
 [한국어 안내](README.ko.md) · [Install](docs/installation.md) ·
 [Architecture](docs/architecture.md) · [Review status](docs/review-report.md)
 
-ResearchFlow is a reusable AI-agent skill for **co-designing and maintaining a research
-specification with a human researcher before execution**. It works across quantitative,
-experimental, computational, qualitative, theoretical and mixed-method research.
+Start with a research idea, a draft plan, a paper or a description of available
+resources. ResearchFlow helps you choose a question, check feasibility and agree on
+what the evidence would let you claim. It stops at a **research specification**.
+Use it on its own for quantitative, experimental, computational, qualitative,
+theoretical and mixed-method projects. No other workflow has to adopt its format.
 
-The researcher participates in each stage. The specification is a living document:
-new evidence, unavailable data, or changed constraints trigger an impact review,
-scoped confirmation, and a versioned amendment. Reverse engineering of reference
-papers is an important Stage 2 function, not the framework's central organizing idea.
+> Our second site declined access. What could we still learn, and what would change
+> in the plan if we used later observations from the first site?
+
+Review the **Research Specification**, **Pending Decisions** and **Revision History**
+as needed. Compare proposed designs and their trade-offs. Inspect the strongest
+objection, possible remedies and the value of a negative finding. Confirm only the
+parts you agree with. A material change reopens affected decisions and preserves
+earlier approved versions.
 
 ![ResearchFlow five-stage workflow](docs/assets/researchflow.png)
 
@@ -107,18 +113,15 @@ python tools/build_release.py
 
 The build produces a skill-only ZIP, a source ZIP and SHA-256 checksums in `dist/`.
 No credentials, private research projects or uploaded manuscripts are bundled.
-[Evaluation scenarios](evals/evals.json) are provided for future real-model testing;
-unit tests and desk review are **not** model-behavior or research-quality benchmarks.
+The [review report](docs/review-report.md) distinguishes local tests, a small
+paired chat pilot and the separate [evaluation scenarios](evals/evals.json).
 
-## Development and release status
+## Updating to 0.2.0
 
-Initial package version: **0.1.0**. See [CHANGELOG](CHANGELOG.md) and the
-[review report](docs/review-report.md) for what was actually checked. Host installation
-smoke tests, behavioral evaluations and remote publication are reported separately.
-
-The repository is prepared for `YeongChanLee/ResearchFlow`; preparation does not
-itself establish that it has been published. An authenticated maintainer can use the
-[publication guide](docs/publishing.md) and its explicit-execution helper.
+The optional helper now binds Stage 5 to the exact target version and open conditions.
+Existing snapshots stay unchanged. When making a new baseline, obtain a fresh Stage 5
+confirmation if the previous receipt lacked a version. See the
+[helper guide](skills/researchflow/references/helper-usage.md) and [changelog](CHANGELOG.md).
 
 ## Provenance and reuse
 

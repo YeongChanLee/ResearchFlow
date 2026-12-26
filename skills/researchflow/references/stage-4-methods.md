@@ -22,6 +22,17 @@ actually available or credibly planned. The output is a plan, not executed resea
    designs, specify change triggers and decision rules prospectively where possible.
 8. Seek confirmation of method selection, evaluation and interpretive boundaries.
 
+## Challenge the design before asking for confirmation
+Compare the preferred design with the strongest feasible alternative on the same
+criteria. Explain which claim, assumption, bias or resource makes the difference.
+Give a concise self-review from a skeptical reviewer's perspective:
+- State the most consequential plausible objection specific to this design and why
+  it could change the conclusion. Prioritize it over generic checklists.
+- Connect it to a concrete prevention, disconfirming check or redesign, the evidence
+  needed, and a decision if that check fails. State the remaining limitation.
+- Explain what a negative, inconclusive or contradictory finding would teach and
+  which contribution would survive. Do not tune a plan to guarantee a positive result.
+
 ## Include in the specification
 - Stepwise research procedure and dependency map.
 - Comparison/validation, quality requirements, stopping/revision conditions.

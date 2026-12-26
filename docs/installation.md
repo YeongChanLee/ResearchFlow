@@ -40,7 +40,7 @@ install. There is no automatic updater or hidden overwrite flag.
 `.agents/skills/researchflow/`. Invoke `$researchflow` or choose it through the skill
 selector. This package includes optional `agents/openai.yaml` UI metadata.
 
-**Custom-skill upload interfaces:** build or use `researchflow-skill-0.1.0.zip`, whose
+**Custom-skill upload interfaces:** build or use `researchflow-skill-0.2.0.zip`, whose
 root folder is `researchflow/` and contains `SKILL.md`. In Claude's supported interface,
 upload through the Skills/customization UI. In supported ChatGPT surfaces, use the
 provided custom-skill installation/import flow. Availability and organization policies

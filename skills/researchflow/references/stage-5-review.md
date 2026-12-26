@@ -22,6 +22,17 @@ reason, proposed action and resolution. Do not silently rewrite confirmed decisi
 while reviewing. A separate agent/reviewer can help only if actually available;
 record who reviewed, and never label self-review an independent expert review.
 
+## What the researcher sees
+Start with the contribution and strongest objection. For that objection, state the
+threatened inference, proposed remedy, residual limit and decision. Label this a
+self-review unless another reviewer actually participated. Address unresolved threats
+to the primary question before approval. Include the value of a null or contrary result.
+Show a compact before/after comparison for amendments (including what is unchanged),
+prior baseline, results already seen, claims lost or gained and conditions still open.
+List each remaining condition with its exact ID in Stage 5 of the specification, why
+it matters, what would resolve it and the fallback. Use the same list in the approval
+request. Do not copy historical approval labels into a current status summary.
+
 ## Decision at the gate
 - **Draft / awaiting confirmation:** missing decisions or explicit approvals.
 - **Blocked:** an essential contradiction or unresolved baseline-level issue.

@@ -1,8 +1,7 @@
-ResearchFlow 0.1.0 publication-session validation
-Date: 2026-11-07
-Python: 3.12.14; OS: Linux
-Command: python3 -m unittest discover -s tests -v
-All approval/evidence fixtures are synthetic; no hosted-model behavioral trials were run.
+ResearchFlow 0.2.0 | 2026-12-27 | Linux
+Python 3.12.16
+python -m unittest discover -s tests -v
+Synthetic fixtures. Local software checks only.
 
 test_behavioral_scenarios_are_not_claimed_as_model_runs (test_package.PackageTests.test_behavioral_scenarios_are_not_claimed_as_model_runs) ... ok
 test_canonical_skill_install_to_custom_directory (test_package.PackageTests.test_canonical_skill_install_to_custom_directory) ... ok
@@ -27,8 +26,10 @@ test_change_id_path_traversal_refused (test_researchflow.ResearchFlowTests.test_
 test_change_only_proposes_and_marks_affected_scope (test_researchflow.ResearchFlowTests.test_change_only_proposes_and_marks_affected_scope) ... ok
 test_change_resolution_requires_researcher_record (test_researchflow.ResearchFlowTests.test_change_resolution_requires_researcher_record) ... ok
 test_cli_baseline_not_ready_nonzero (test_researchflow.ResearchFlowTests.test_cli_baseline_not_ready_nonzero) ... ok
+test_cli_final_packet_with_version (test_researchflow.ResearchFlowTests.test_cli_final_packet_with_version) ... ok
 test_cli_json_error_and_nonzero_exit (test_researchflow.ResearchFlowTests.test_cli_json_error_and_nonzero_exit) ... ok
 test_conditional_resource_requires_contingency (test_researchflow.ResearchFlowTests.test_conditional_resource_requires_contingency) ... ok
+test_conditional_snapshot_has_exact_version_and_readable_conditions (test_researchflow.ResearchFlowTests.test_conditional_snapshot_has_exact_version_and_readable_conditions) ... ok
 test_confirmed_stage_records_receipt_and_audit (test_researchflow.ResearchFlowTests.test_confirmed_stage_records_receipt_and_audit) ... ok
 test_decision_log_change_invalidates_final_approval (test_researchflow.ResearchFlowTests.test_decision_log_change_invalidates_final_approval) ... ok
 test_downstream_confirmation_depends_on_prior_confirmation_status (test_researchflow.ResearchFlowTests.test_downstream_confirmation_depends_on_prior_confirmation_status) ... ok
@@ -36,6 +37,8 @@ test_draft_check_passes_with_warnings (test_researchflow.ResearchFlowTests.test_
 test_draft_not_baseline_ready (test_researchflow.ResearchFlowTests.test_draft_not_baseline_ready) ... ok
 test_duplicate_change_refused (test_researchflow.ResearchFlowTests.test_duplicate_change_refused) ... ok
 test_duplicate_resource_ids_rejected (test_researchflow.ResearchFlowTests.test_duplicate_resource_ids_rejected) ... ok
+test_explained_inapplicability_counts_as_body (test_researchflow.ResearchFlowTests.test_explained_inapplicability_counts_as_body) ... ok
+test_extraneous_final_condition_blocks_both_checks (test_researchflow.ResearchFlowTests.test_extraneous_final_condition_blocks_both_checks) ... ok
 test_fixed_stage_order_enforced (test_researchflow.ResearchFlowTests.test_fixed_stage_order_enforced) ... ok
 test_full_agile_amendment_preserves_old_baseline (test_researchflow.ResearchFlowTests.test_full_agile_amendment_preserves_old_baseline) ... ok
 test_heading_name_enforced (test_researchflow.ResearchFlowTests.test_heading_name_enforced) ... ok
@@ -55,8 +58,11 @@ test_optional_unavailable_resource_does_not_automatically_block (test_researchfl
 test_packet_does_not_mutate_state (test_researchflow.ResearchFlowTests.test_packet_does_not_mutate_state) ... ok
 test_pending_access_requires_conditional_acknowledgement (test_researchflow.ResearchFlowTests.test_pending_access_requires_conditional_acknowledgement) ... ok
 test_preamble_edit_invalidates_approvals (test_researchflow.ResearchFlowTests.test_preamble_edit_invalidates_approvals) ... ok
+test_read_old_final_receipt_but_require_a_fresh_final_decision (test_researchflow.ResearchFlowTests.test_read_old_final_receipt_but_require_a_fresh_final_decision) ... ok
+test_receipt_only_condition_rejected_without_state_change (test_researchflow.ResearchFlowTests.test_receipt_only_condition_rejected_without_state_change) ... ok
 test_reference_file_change_invalidates_stage2_and_later (test_researchflow.ResearchFlowTests.test_reference_file_change_invalidates_stage2_and_later) ... ok
 test_reject_empty_approval_source (test_researchflow.ResearchFlowTests.test_reject_empty_approval_source) ... ok
+test_reject_empty_subheading_and_comment_only_bodies (test_researchflow.ResearchFlowTests.test_reject_empty_subheading_and_comment_only_bodies) ... ok
 test_reject_missing_quote (test_researchflow.ResearchFlowTests.test_reject_missing_quote) ... ok
 test_reject_placeholder_approval (test_researchflow.ResearchFlowTests.test_reject_placeholder_approval) ... ok
 test_reject_placeholder_researcher (test_researchflow.ResearchFlowTests.test_reject_placeholder_researcher) ... ok
@@ -64,22 +70,27 @@ test_reject_receipt_with_changed_scope (test_researchflow.ResearchFlowTests.test
 test_reject_skipping_stage (test_researchflow.ResearchFlowTests.test_reject_skipping_stage) ... ok
 test_reject_timezone_free_receipt (test_researchflow.ResearchFlowTests.test_reject_timezone_free_receipt) ... ok
 test_reject_wrong_decision (test_researchflow.ResearchFlowTests.test_reject_wrong_decision) ... ok
+test_require_version_only_for_final_packet (test_researchflow.ResearchFlowTests.test_require_version_only_for_final_packet) ... ok
 test_required_unavailable_resource_blocks_baseline (test_researchflow.ResearchFlowTests.test_required_unavailable_resource_blocks_baseline) ... ok
 test_resolved_issue_needs_resolution (test_researchflow.ResearchFlowTests.test_resolved_issue_needs_resolution) ... ok
 test_resource_metadata_change_invalidates_stage3_and_later (test_researchflow.ResearchFlowTests.test_resource_metadata_change_invalidates_stage3_and_later) ... ok
+test_reuse_of_final_approval_for_new_version_is_refused (test_researchflow.ResearchFlowTests.test_reuse_of_final_approval_for_new_version_is_refused) ... ok
 test_snapshot_captures_hashes_and_preserves_draft (test_researchflow.ResearchFlowTests.test_snapshot_captures_hashes_and_preserves_draft) ... ok
 test_snapshot_manifest_traversal_rejected (test_researchflow.ResearchFlowTests.test_snapshot_manifest_traversal_rejected) ... ok
 test_snapshot_refuses_overwrite (test_researchflow.ResearchFlowTests.test_snapshot_refuses_overwrite) ... ok
 test_snapshot_rejects_traversal_version (test_researchflow.ResearchFlowTests.test_snapshot_rejects_traversal_version) ... ok
 test_snapshot_version_must_increase (test_researchflow.ResearchFlowTests.test_snapshot_version_must_increase) ... ok
 test_stage4_edit_preserves_earlier_approvals (test_researchflow.ResearchFlowTests.test_stage4_edit_preserves_earlier_approvals) ... ok
+test_status_is_effective_and_read_only_after_loss (test_researchflow.ResearchFlowTests.test_status_is_effective_and_read_only_after_loss) ... ok
 test_symlink_inside_project_rejected (test_researchflow.ResearchFlowTests.test_symlink_inside_project_rejected) ... ok
+test_unlisted_condition_refused_even_if_receipt_includes_it (test_researchflow.ResearchFlowTests.test_unlisted_condition_refused_even_if_receipt_includes_it) ... ok
 test_unrecorded_confirmed_status_rejected (test_researchflow.ResearchFlowTests.test_unrecorded_confirmed_status_rejected) ... ok
 test_unresolved_change_blocks_final_confirmation (test_researchflow.ResearchFlowTests.test_unresolved_change_blocks_final_confirmation) ... ok
 test_upstream_edit_invalidates_all_downstream (test_researchflow.ResearchFlowTests.test_upstream_edit_invalidates_all_downstream) ... ok
 test_verified_usable_requires_evidence (test_researchflow.ResearchFlowTests.test_verified_usable_requires_evidence) ... ok
+test_version_is_part_of_the_approved_scope (test_researchflow.ResearchFlowTests.test_version_is_part_of_the_approved_scope) ... ok
 
 ----------------------------------------------------------------------
-Ran 74 tests in 1.230s
+Ran 86 tests in 3.288s
 
 OK

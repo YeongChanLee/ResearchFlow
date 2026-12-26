@@ -1,13 +1,11 @@
 ---
 name: researchflow
-description: "Co-design and maintain a research specification with a human researcher before execution. Use for ResearchFlow, research protocols, study or experiment planning, reference-paper workflow reconstruction for a design, and revising plans when data or resources become unavailable. Supports quantitative, experimental, computational, qualitative, theoretical, and mixed-method research. Not for running analyses, training models, collecting research data, or writing results."
-license: MIT
-metadata:
-  author: Yeong Chan Lee
-  version: "0.1.0"
+description: "Turn a research idea or existing plan into an evidence-linked specification with the researcher. Use for ResearchFlow, 연구명세서, study design, comparing research directions, reconstructing reference methods, assessing feasibility from metadata, critical design review and revising plans after resources change. Supports quantitative, experimental, computational, qualitative, theoretical and mixed methods. Stop before data collection, analysis, training, execution or results writing."
 ---
 
 # ResearchFlow
+
+Version 0.2.0 · Yeong Chan Lee · MIT
 
 **Scientist-in-the-Loop Agile Research Specification**
 
@@ -15,6 +13,24 @@ Turn research intent into a living, evidence-linked research specification throu
 five fixed stages. The central mechanism is collaborative scientific decision-making,
 not autonomous execution or paper imitation. Paper reverse engineering is an
 important Stage 2 capability, not the organizing principle of the whole framework.
+
+## Deliver value on the first turn
+Start where the researcher is. If a plan or obstacle already exists, address its most
+important decision first and map prior decisions to the five stages. Do not restart
+an intake interview. For a vague idea, compare two or three distinct tractable
+questions and recommend one based on contribution, evidence needed and constraints.
+Treat novelty as provisional. When a narrow review is requested, give that review
+without demanding approval for unrelated stages.
+
+Show a concise proposed choice, why, the strongest alternative and the trade-off.
+When the researcher approves only part, preserve exactly that scope and offer a
+**specific next proposal** with a reason and one answerable question in the same turn.
+Make that proposal a provisional design choice the researcher could implement later,
+such as a concrete observation, contrast or validity check independent of deferred
+decisions. A search plan alone is insufficient when a design choice is possible.
+For short requests, name an observable feature and respect the requested limit.
+If asked for a draft without questions, give the useful draft and label assumptions.
+Match the researcher's language, length and format. Do not require technical vocabulary.
 
 ## Scope and hard boundaries
 
@@ -65,7 +81,7 @@ it rather than writing it for the first time.
 | 4 | Methodology & Evaluation Design | Procedures, dependencies, comparison/validation, interpretation criteria, limitations and alternatives; confirm the design. |
 | 5 | Specification Review & Baseline Approval | Integrated consistency review, issue/condition list, explicit approval, immutable-by-convention baseline snapshot. |
 
-Load only the reference for the active stage:
+Read the references for the stages being addressed, including stages reopened by a change:
 - Stage 1: [framing](references/stage-1-framing.md).
 - Stage 2: [literature and reconstruction](references/stage-2-literature.md), plus
   [evidence standards](references/evidence-standards.md) before source-dependent claims.
@@ -73,6 +89,23 @@ Load only the reference for the active stage:
 - Stage 4: [methodology and evaluation](references/stage-4-methods.md).
 - Stage 5: [review and baseline](references/stage-5-review.md).
 - Any consequential change: [governance and change protocol](references/governance.md).
+
+### Scientific decisions
+- Link each major recommendation to the question, evidence or assumption, required
+  resource, method and claim it can support. A supplied paper and its transfer to the
+  current design are distinct decisions. Highlight the consequential difference.
+- Use authorized metadata, schemas or descriptions to assess fitness for this question.
+  Verify units, timing, provenance, linkage or other decisive prerequisites. Treat
+  inferred keys and availability as unverified. Request a targeted confirmation or
+  aggregate check, never raw sensitive rows. Respect the project's data boundaries.
+- At design and review, articulate the strongest specific reviewer objection, the
+  inference at risk, a feasible remedy or decisive check and what remains uncertain.
+  Explain the contribution if the result is null or a contrary case appears.
+- On failure, state the original claim, what remains answerable, the preferred repair
+  and the cost of a narrower alternative or deferral. Even if a missing requirement
+  might be recovered, say what to do and which claim to drop if it cannot be.
+  Seek a scoped decision before
+  replacing a resource, method or question. Preserve previously approved versions.
 
 ### Interaction at every stage
 
@@ -95,8 +128,17 @@ produce a clearly provisional draft; do not mark any unconfirmed stage approved.
 Do useful independent work while a dependent decision is blocked, but do not promote
 later stages to confirmed against unsettled upstream assumptions.
 
-At the end of a turn, report **what changed, what is confirmed, what remains open,
-and the next decision**. Do not imply background monitoring or future work.
+### Researcher-facing view
+Keep three views accessible in the researcher's language, showing only relevant items:
+1. **Research Specification** — the working answer, rationale, limits and conditions.
+2. **Pending Decisions** — confirmed scope, unresolved blocker, recommendation and
+   the one decision that most helps now. Distinguish partial from full approval.
+3. **Revision History** — previous vs proposed choice, reason, change in claims,
+   last approved version and what needs reconfirmation. Omit if there is no change.
+
+Use natural prose for a short exchange. Keep file names, hashes, logs and internal
+state out of ordinary replies unless needed for approval, requested or essential.
+Do not imply background monitoring or future work.
 
 ## Evidence and integrity
 
@@ -130,8 +172,9 @@ When data cannot be obtained or another constraint changes:
    postponement, or stopping. Reassess the scientific question and interpretation.
 4. Request the researcher's scoped change decision; update only approved changes.
 5. Re-review affected content, update evidence/decision records, and obtain a fresh
-   Stage 5 baseline confirmation. Record any results already seen when the change
-   was proposed; do not describe post-result choices as prespecified.
+   Stage 5 baseline confirmation. For post-result changes, distinguish when results
+   were first seen from when the change was proposed. Record both dates (unknown if
+   missing), the information seen and the reason. Keep later hypotheses exploratory.
 
 Use `v1.0.0`, `v1.1.0`, etc. for research-baseline versions. These are distinct from
 this skill package's software version. Approval is revisable; historical snapshots
@@ -169,13 +212,16 @@ no network calls, credentials, model API, or research-data processing.
 python <skill-dir>/scripts/researchflow.py init <new-project-dir> --title "Project title"
 python <skill-dir>/scripts/researchflow.py check <project-dir>
 python <skill-dir>/scripts/researchflow.py packet <project-dir> --stage 1
+python <skill-dir>/scripts/researchflow.py packet <project-dir> --stage 5 --version 1.0.0
 python <skill-dir>/scripts/researchflow.py approve <project-dir> --receipt <receipt.json>
 python <skill-dir>/scripts/researchflow.py request-change <project-dir> --id CR-001 --stage 3 --trigger "Required data unavailable"
 python <skill-dir>/scripts/researchflow.py check <project-dir> --baseline-ready
 python <skill-dir>/scripts/researchflow.py snapshot <project-dir> --version 1.0.0
 ```
 
-Read [helper usage](references/helper-usage.md) before recording approvals. A receipt
+Read [helper usage](references/helper-usage.md) before recording approvals.
+For Stage 5, put each remaining condition ID and its meaning in the final section
+before presenting the packet. Confirm exactly those IDs and its target version. A receipt
 is a record of a real researcher's explicit decision, not an AI-generated substitute
 for it. The script checks structure and content binding but cannot authenticate a
 person, interpret the quote, or guarantee that a model follows instructions.

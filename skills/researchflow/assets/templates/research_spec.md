@@ -6,7 +6,7 @@ Approval status is recorded separately; an approved plan is not execution permis
 ## 1. Research Framing
 
 ### Research question and purpose
-[TODO] Define the primary question/objective, motivation and intended contribution.
+[TODO] State the question, contribution to check, strongest alternative and reason to prefer this scope.
 
 ### Research mode, scope and constraints
 [TODO] Describe exploratory/confirmatory or other modes, units of inquiry, non-goals,
@@ -37,7 +37,8 @@ inputs. Record resource IDs, units, timing, linkage and quality requirements.
 Include evidence, ethics/privacy/permissions where relevant and alternative plans.
 
 ### Conditions and definitions
-[TODO] Record confirmed operational definitions, unresolved prerequisites and contingencies.
+[TODO] For each objective record the minimum requirement, observed evidence and source,
+access and fitness gaps, verification request, fallback and implications for the claim.
 
 ## 4. Methodology & Evaluation Design
 
@@ -49,17 +50,18 @@ Include evidence, ethics/privacy/permissions where relevant and alternative plan
 null, negative or inconclusive findings will be interpreted. Use appropriate domain criteria.
 
 ### Risks and alternatives
-[TODO] Document major assumptions, limitations, revision/stopping rules and open issues.
+[TODO] Compare the strongest alternative. Give the main objection, affected claim,
+mitigation or decisive check, remaining limit and revision or stopping rule.
 
 ## 5. Specification Review & Baseline Approval
 
 ### Integrated review
-[TODO] Review completeness, evidence, consistency, feasibility, scientific validity and
-approval/change traceability. Separate reviewer opinions from researcher decisions.
+[TODO] Check the main claim against resources and methods. Record the strongest
+remaining objection and the value of a negative or conflicting finding. For a revision,
+show previous choice, new evidence, proposed change, affected claims and decisions. Separate reviewer opinions from researcher decisions.
 
 ### Conditions and handoff boundary
-[TODO] List remaining condition IDs; distinguish design approval from acquisition and
-execution readiness. No actual analysis, code execution, experiments or results are included.
+[TODO] List every remaining condition by ID with resolution evidence and fallback, or state none. Distinguish design approval from execution readiness. No actual analysis, code execution, experiments or results are included.
 
 ### Approval scope and version
 [TODO] Identify the exact content proposed for approval, the researcher's confirmation

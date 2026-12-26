@@ -38,7 +38,14 @@ timestamp, source reference, actual confirmation quote and condition IDs. Approv
 scope includes the stage's content and earlier sections. Stage 2 onward also binds
 reference records; Stage 3 onward binds resources; Stage 4 onward binds issues;
 Stage 5 also binds amendments, supporting records and earlier approval receipts.
-The preamble and project intent metadata are covered too.
+The preamble and project intent metadata are covered too. Stage 5 binds the exact
+target version. The final receipt must acknowledge every pending condition and
+contain no additional IDs. Each pending ID must be visible in the final section.
+The helper detects missing IDs and empty stage bodies. The researcher judges whether
+the actual text and evidence are adequate.
+
+Read the effective status from `check`. It distinguishes a recorded confirmation
+from one that still applies. Historical records remain intact when an input changes.
 
 Changing a dependent input makes a former approval stale. Recording a new upstream
 approval conservatively marks later approvals for reconfirmation. This prevents

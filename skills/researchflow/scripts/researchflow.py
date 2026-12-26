@@ -117,6 +117,10 @@ def validate_receipt(receipt: Any) -> dict[str, Any]:
         raise ResearchFlowError("Receipt conditions must be a list of condition IDs")
     if len(set(conditions)) != len(conditions):
         raise ResearchFlowError("Duplicate condition IDs in receipt")
+    # Legacy final receipts without a target stay readable as history.
+    if "target_version" in receipt:
+        if receipt["stage"] != 5 or not VERSION_RE.fullmatch(text_field(receipt, "target_version")):
+            raise ResearchFlowError("Only Stage 5 accepts a numeric target_version (MAJOR.MINOR.PATCH)")
     check_identity(receipt)
     return receipt
 
@@ -213,6 +217,20 @@ def sections(root: Path) -> list[str]:
     return [content[m.start():matches[j + 1].start() if j < 4 else len(content)] for j, m in enumerate(matches)]
 
 
+def body_text(content: str) -> str:
+    visible = re.sub(r"<!--.*?(?:-->|\Z)", "", content, flags=re.S)
+    return "\n".join(line for line in visible.splitlines() if not line.lstrip().startswith("#"))
+
+
+def body_problem(content: str) -> str | None:
+    """Detect blank, template-only and heading-only sections, not scientific quality."""
+    if PLACEHOLDER_RE.search(content):
+        return "contains unfilled placeholders"
+    if not any(ch.isalnum() for ch in body_text(content)):
+        return "needs body text or a reason why this stage is inapplicable"
+    return None
+
+
 def supporting_files(root: Path, *, references_only: bool = False) -> list[Path]:
     result: list[Path] = []
     fixed = ["search_log.md"] if references_only else ["search_log.md", "decision_log.md"]
@@ -230,7 +248,8 @@ def supporting_files(root: Path, *, references_only: bool = False) -> list[Path]
     return result
 
 
-def stage_scope(root: Path, state: dict[str, Any], stage: int) -> str:
+def stage_scope(root: Path, state: dict[str, Any], stage: int,
+                *, target_version: str | None = None) -> str:
     preamble = (root / "research_spec.md").read_text(encoding="utf-8").split("## 1. Research Framing", 1)[0]
     payload: dict[str, Any] = {"stage": stage, "title": state["title"], "research_mode": state["research_mode"], "preamble": preamble, "specification_sections": sections(root)[:stage]}
     if stage >= 2:
@@ -241,6 +260,8 @@ def stage_scope(root: Path, state: dict[str, Any], stage: int) -> str:
     if stage >= 4:
         payload["issues"] = state["issues"]
     if stage == 5:
+        final = state["stages"][4]["approval"] or {}
+        payload["target_version"] = target_version if target_version is not None else final.get("target_version")
         payload["changes"] = state["changes"]
         payload["supporting_files"] = {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in supporting_files(root)}
         # Final confirmation also binds the actual preceding confirmation records.
@@ -252,13 +273,39 @@ def current_confirmation(root: Path, state: dict[str, Any], stage: int) -> bool:
     return all(
         state["stages"][i - 1]["status"] == "confirmed"
         and bool(state["stages"][i - 1]["approval"])
-        and state["stages"][i - 1]["approval"]["scope_sha256"] == stage_scope(root, state, i)
+        and receipt_is_current(root, state, i)
         for i in range(1, stage + 1)
     )
 
 
+def receipt_is_current(root: Path, state: dict[str, Any], stage: int) -> bool:
+    receipt = state["stages"][stage - 1]["approval"]
+    target = receipt.get("target_version")
+    if stage == 5 and (not target or set(receipt["conditions"]) != set(condition_ids(state))
+                       or missing_conditions(root, state)):
+        return False
+    return (receipt["scope_sha256"] == stage_scope(root, state, stage, target_version=target)
+            and not body_problem(sections(root)[stage - 1]))
+
+
 def condition_ids(state: dict[str, Any]) -> list[str]:
     return sorted([r["id"] for r in state["resources"] if r["required"] and r["availability"] not in {"verified_usable", "unavailable"}] + [i["id"] for i in state["issues"] if i["status"] == "open" and i["gate"] == "execution"])
+
+
+def condition_details(state: dict[str, Any]) -> list[dict[str, str]]:
+    """Return the human-readable requirements that must accompany the final decision."""
+    pending = set(condition_ids(state))
+    resources = [{"id": r["id"], "description": r["label"], "status": r["availability"],
+                  "contingency": r["contingency"]} for r in state["resources"] if r["id"] in pending]
+    issues = [{"id": i["id"], "description": i["description"], "status": i["status"]}
+              for i in state["issues"] if i["id"] in pending]
+    return sorted(resources + issues, key=lambda row: row["id"])
+
+
+def missing_conditions(root: Path, state: dict[str, Any]) -> list[str]:
+    final = body_text(sections(root)[4])
+    tokens = set(re.findall(r"[A-Za-z0-9_-]+", final))
+    return [cid for cid in condition_ids(state) if cid not in tokens]
 
 
 def baseline_blockers(state: dict[str, Any]) -> list[str]:
@@ -367,11 +414,15 @@ def check(project: Path, *, baseline_ready: bool = False) -> dict[str, Any]:
     stage_results = []
     for i, content in enumerate(sections(root), 1):
         confirmed = current_confirmation(root, state, i)
-        stage_results.append({"stage": i, "name": STAGES[i - 1], "current_confirmation": confirmed})
+        saved = state["stages"][i - 1]["status"]
+        effective = "needs_reconfirmation" if saved == "confirmed" and not confirmed else saved
+        stage_results.append({"stage": i, "name": STAGES[i - 1], "current_confirmation": confirmed,
+                              "recorded_status": saved, "effective_status": effective})
         if state["stages"][i - 1]["status"] == "confirmed" and not confirmed:
             errors.append(f"Stage {i} approval is stale; content or dependencies changed")
-        if PLACEHOLDER_RE.search(content):
-            (errors if baseline_ready or confirmed else warnings).append(f"Stage {i} contains unfilled placeholders")
+        problem = body_problem(content)
+        if problem:
+            (errors if baseline_ready or saved == "confirmed" else warnings).append(f"Stage {i} {problem}")
         if baseline_ready and not confirmed:
             errors.append(f"Stage {i} lacks current explicit confirmation")
     blockers = baseline_blockers(state)
@@ -381,20 +432,54 @@ def check(project: Path, *, baseline_ready: bool = False) -> dict[str, Any]:
         warnings.extend(blockers)
     conditions = condition_ids(state)
     final_receipt = state["stages"][4]["approval"]
-    if conditions and (baseline_ready or current_confirmation(root, state, 5)) and (not final_receipt or not set(conditions).issubset(set(final_receipt["conditions"]))):
-        errors.append("Stage 5 approval does not acknowledge all condition IDs")
+    missing = missing_conditions(root, state)
+    if missing:
+        (errors if baseline_ready or current_confirmation(root, state, 5) else warnings).append(
+            "Stage 5 text must list remaining conditions: " + ", ".join(missing))
+    if final_receipt and (baseline_ready or state["stages"][4]["status"] == "confirmed"):
+        if set(conditions) != set(final_receipt["conditions"]):
+            errors.append("Final approval must match exactly the registered condition IDs")
+        if not final_receipt.get("target_version"):
+            errors.append("Legacy Stage 5 receipt has no target version. Obtain a fresh final approval.")
     if state["baseline"] is not None and not (root / state["baseline"]["snapshot"] / "snapshot_metadata.json").is_file():
         errors.append("Recorded approved baseline snapshot is missing")
     all_confirmed = all(s["current_confirmation"] for s in stage_results)
     readiness = "blocked" if blockers or errors else "awaiting_confirmation" if not all_confirmed else "conditional" if conditions else "ready_for_handoff"
-    return {"ok": not errors, "readiness": readiness, "conditions": conditions, "stages": stage_results, "errors": list(dict.fromkeys(errors)), "warnings": list(dict.fromkeys(warnings)), "scope": "Bookkeeping only; not scientific validation or execution authorization."}
+    return {"ok": not errors, "readiness": readiness, "conditions": conditions,
+            "condition_details": condition_details(state), "last_snapshot": state["baseline"],
+            "target_version": (final_receipt or {}).get("target_version") if all_confirmed else None,
+            "stages": stage_results, "errors": list(dict.fromkeys(errors)), "warnings": list(dict.fromkeys(warnings)), "scope": "Bookkeeping only; not scientific validation or execution authorization."}
 
 
-def approval_packet(project: Path, stage: int) -> dict[str, Any]:
-    if stage not in range(1, 6):
+def require_new_version(root: Path, version: str | None) -> None:
+    if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
+        raise ResearchFlowError("Stage 5 requires a numeric target version (MAJOR.MINOR.PATCH)")
+    target = root / "versions" / f"v{version}"
+    if target.exists():
+        raise ResearchFlowError("Refusing to overwrite an existing baseline")
+    old_versions = [tuple(map(int, p.name[1:].split("."))) for p in (root / "versions").iterdir()
+                    if p.is_dir() and p.name.startswith("v") and VERSION_RE.fullmatch(p.name[1:])]
+    if old_versions and tuple(map(int, version.split("."))) <= max(old_versions):
+        raise ResearchFlowError("New baseline version must be greater than existing versions")
+
+
+def approval_packet(project: Path, stage: int, *, version: str | None = None) -> dict[str, Any]:
+    if type(stage) is not int or stage not in range(1, 6):
         raise ResearchFlowError("Stage must be 1-5")
     root, state = load_project(project)
-    return {"stage": stage, "name": STAGES[stage - 1], "scope_sha256": stage_scope(root, state, stage), "conditions": condition_ids(state) if stage == 5 else [], "prior_stages_current": all(current_confirmation(root, state, i) for i in range(1, stage)), "notice": "Present the scoped content to the researcher. This packet is not approval."}
+    if stage == 5:
+        require_new_version(root, version)
+    elif version is not None:
+        raise ResearchFlowError("Only Stage 5 accepts a target version")
+    packet = {"stage": stage, "name": STAGES[stage - 1],
+              "scope_sha256": stage_scope(root, state, stage, target_version=version),
+              "conditions": condition_ids(state) if stage == 5 else [],
+              "prior_stages_current": stage == 1 or current_confirmation(root, state, stage - 1),
+              "notice": "Present the scoped content to the researcher. This packet is not approval."}
+    if stage == 5:
+        packet.update(target_version=version, condition_details=condition_details(state),
+                      missing_in_spec=missing_conditions(root, state), blockers=baseline_blockers(state))
+    return packet
 
 
 def approve(project: Path, receipt: Any) -> dict[str, Any]:
@@ -405,16 +490,23 @@ def approve(project: Path, receipt: Any) -> dict[str, Any]:
         stage = receipt["stage"]
         if any(not current_confirmation(root, state, i) for i in range(1, stage)):
             raise ResearchFlowError("Earlier stages require current confirmation first")
-        if receipt["scope_sha256"] != stage_scope(root, state, stage):
+        version = receipt.get("target_version")
+        if stage == 5:
+            require_new_version(root, version)
+        if receipt["scope_sha256"] != stage_scope(root, state, stage, target_version=version):
             raise ResearchFlowError("Receipt digest does not match current scoped content")
-        if PLACEHOLDER_RE.search(sections(root)[stage - 1]):
-            raise ResearchFlowError("Cannot confirm a stage containing unfilled placeholders")
+        problem = body_problem(sections(root)[stage - 1])
+        if problem:
+            raise ResearchFlowError(f"Stage {stage} {problem}")
         if stage == 5:
             blockers = baseline_blockers(state)
             if blockers:
                 raise ResearchFlowError("Cannot approve baseline: " + "; ".join(blockers))
-            if not set(condition_ids(state)).issubset(set(receipt["conditions"])):
-                raise ResearchFlowError("Final receipt must acknowledge all condition IDs")
+            if set(condition_ids(state)) != set(receipt["conditions"]):
+                raise ResearchFlowError("Final receipt must match exactly the registered condition IDs")
+            missing = missing_conditions(root, state)
+            if missing:
+                raise ResearchFlowError("Stage 5 text must list remaining conditions: " + ", ".join(missing))
         state["stages"][stage - 1].update(status="confirmed", approval=receipt)
         for record in state["stages"][stage:]:
             if record["approval"] is not None:
@@ -457,17 +549,16 @@ def snapshot(project: Path, version: str) -> dict[str, Any]:
         report = check(root, baseline_ready=True)
         if not report["ok"]:
             raise ResearchFlowError("Baseline not ready: " + "; ".join(report["errors"]))
+        if report["target_version"] != version:
+            raise ResearchFlowError("Version differs from the approved target. Obtain fresh Stage 5 confirmation.")
+        require_new_version(root, version)
         target = root / "versions" / f"v{version}"
-        if target.exists():
-            raise ResearchFlowError("Refusing to overwrite an existing baseline")
-        old_versions = [tuple(map(int, p.name[1:].split("."))) for p in (root / "versions").iterdir() if p.is_dir() and VERSION_RE.fullmatch(p.name[1:])]
-        if old_versions and tuple(map(int, version.split("."))) <= max(old_versions):
-            raise ResearchFlowError("New baseline version must be greater than existing versions")
         files = [root / "research_spec.md", root / "project_state.json"] + supporting_files(root)
         if (root / "audit.jsonl").is_file():
             files.append(root / "audit.jsonl")
         temporary = Path(tempfile.mkdtemp(prefix=".snapshot-", dir=root))
-        metadata = {"version": version, "created_at": now(), "readiness": report["readiness"], "conditions": report["conditions"], "scope_sha256": stage_scope(root, state, 5), "files": {}}
+        metadata = {"version": version, "created_at": now(), "readiness": report["readiness"], "conditions": report["conditions"], "condition_details": report["condition_details"],
+                    "scope_sha256": stage_scope(root, state, 5, target_version=version), "files": {}}
         try:
             for source in files:
                 relative = source.relative_to(root)
@@ -497,6 +588,7 @@ def main(argv: list[str] | None = None) -> int:
     packet = commands.add_parser("packet", help="Get a content-bound approval packet; does not approve")
     packet.add_argument("project", type=Path)
     packet.add_argument("--stage", type=int, choices=range(1, 6), required=True)
+    packet.add_argument("--version", help="Target MAJOR.MINOR.PATCH, required only for Stage 5")
     record = commands.add_parser("approve", help="Record an ACTUAL researcher confirmation")
     record.add_argument("project", type=Path)
     record.add_argument("--receipt", type=Path, required=True)
@@ -515,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "check":
             result = check(args.project, baseline_ready=args.baseline_ready)
         elif args.command == "packet":
-            result = approval_packet(args.project, args.stage)
+            result = approval_packet(args.project, args.stage, version=args.version)
         elif args.command == "approve":
             result = approve(args.project, read_json(args.receipt))
         elif args.command == "request-change":

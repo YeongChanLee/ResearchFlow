@@ -25,7 +25,7 @@ when their exact approved content and relevant assumptions remain unchanged.
 
 ## Change protocol
 1. **Trigger:** record newly reported failure, new evidence or changed intent, source,
-   time, and whether outcomes/results have already been seen.
+   time of proposal, which results were seen, and when they were first seen (or unknown).
 2. **Impact:** identify changed decisions plus downstream questions, resource
    definitions, methods, validation and claims. Be conservative where dependencies
    are uncertain. Avoid unnecessary invalidation of independent decisions.
@@ -40,6 +40,16 @@ A proposal itself is not approval. A change to a confirmed assumption makes the
 old dependent approval stale; a historical baseline remains a record, not current
 execution authorization. A post-result amendment must retain the original plan,
 exposure to results and an exploratory/confirmatory distinction.
+
+## Keep the conversation moving
+After partial approval, record exactly what was accepted and what is still open.
+Offer a concrete recommendation for the next open decision with a reason, the best
+alternative and its cost, and a single answerable question unless questions were
+declined. If a decision must wait, advance an independent part as a provisional draft.
+Do not ask for the same decision again unless relevant facts changed.
+For each material change, show the old choice, new fact, consequence for the question,
+method and permitted interpretation, proposed replacement and scope of reapproval.
+A request to explore an option is not approval of the revised specification.
 
 ## Baseline readiness
 No baseline may silently hide a critical contradiction or required unavailable

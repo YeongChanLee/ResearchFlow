@@ -48,7 +48,7 @@ def validate(root: Path = ROOT) -> list[str]:
     if re.findall(r"^## [1-5]\. (.+)$", spec, re.M) != STAGES:
         errors.append("Specification template stage headings changed")
     version = (root / "VERSION").read_text().strip()
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or f'version: "{version}"' not in content:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or f"Version {version} ·" not in content:
         errors.append("Package version mismatch")
     if (root / "LICENSE").read_bytes() != (skill / "LICENSE.txt").read_bytes():
         errors.append("Bundled license differs from repository license")
